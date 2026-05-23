@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  SALES_REP
+}
+
+enum DealStage {
+  LEAD
+  QUALIFIED
+  PROPOSAL_SENT
+  NEGOTIATION
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum EastAfricanCountry {
+  KENYA
+  UGANDA
+  TANZANIA
+  RWANDA
+  ETHIOPIA
+  BURUNDI
+  SOUTH_SUDAN
+  DR_CONGO
+}
+
+model User {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  email                 String    @unique
+  name                  String
+  passwordHash          String
+  role                  Role      @default(SALES_REP)
+  mustChangePassword    Boolean   @default(false)
+  monthlyRevenueTarget  Int       @default(0)
+  monthlyCallsTarget    Int       @default(0)
+  monthlyMeetingsTarget Int       @default(0)
+  isActive              Boolean   @default(true)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  passwordResetTokens   PasswordResetToken[]
+  dailyLogs             DailyLog[]
+  deals                 Deal[]
+  weeklySummaries       WeeklySummary[]
+  partnersCreated       Partner[]             @relation("PartnerCreatedBy")
+  exchangeRatesUpdated  ExchangeRate[]        @relation("ExchangeRateUpdatedBy")
+  locations             Location[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String    @db.ObjectId
+  tokenHash String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model DailyLog {
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId              String   @db.ObjectId
+  date                DateTime
+  callsMade           Int      @default(0)
+  meetingsHeld        Int      @default(0)
+  newLeads            Int      @default(0)
+  proposalsSent       Int      @default(0)
+  dealsClosedCount    Int      @default(0)
+  revenueClosed       Int      @default(0)
+  weekEnding          DateTime
+  blockers            String?
+  prioritiesTomorrow  String?
+  partnerId           String?  @db.ObjectId
+  newLeadName         String?
+  newLeadSolutionName String?
+  newLeadSolutionData Bytes?
+  closedDealIds       String?
+  latitude            Float?
+  longitude           Float?
+  locationAccuracy    Float?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user                User     @relation(fields: [userId], references: [id])
+  partner             Partner? @relation(fields: [partnerId], references: [id])
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([userId, weekEnding])
+  @@index([partnerId])
+}
+
+model Location {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  latitude  Float
+  longitude Float
+  accuracy  Float?
+  timestamp DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, timestamp])
+  @@index([timestamp])
+}
+
+model Deal {
+  id               String     @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId          String     @db.ObjectId
+  account          String
+  contactPerson    String?
+  dealValue        Int        @default(0)
+  stage            DealStage  @default(LEAD)
+  probability      Int        @default(10)
+  expectedCloseDate DateTime?
+  nextStep         String?
+  notes            String?
+  closedAt         DateTime?
+  partnerId        String?    @db.ObjectId
+  attachmentName   String?
+  attachmentData   Bytes?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  owner            User       @relation(fields: [ownerId], references: [id])
+  partner          Partner?   @relation(fields: [partnerId], references: [id])
+
+  @@index([ownerId])
+  @@index([partnerId])
+}
+
+model WeeklySummary {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId           String    @db.ObjectId
+  weekEnding       DateTime
+  wins             String?
+  losses           String?
+  forecastNextWeek Int       @default(0)
+  forecastContext  String?
+  supportNeeded    String?
+  submittedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user             User      @relation(fields: [userId], references: [id])
+
+  @@unique([userId, weekEnding])
+  @@index([userId])
+}
+
+model Partner {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  country          EastAfricanCountry
+  solutionFileName String?
+  solutionData     Bytes?
+  notes            String?
+  createdById      String             @db.ObjectId
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  createdBy        User               @relation("PartnerCreatedBy", fields: [createdById], references: [id])
+  dailyLogs        DailyLog[]
+  deals            Deal[]
+}
+
+model ExchangeRate {
+  id          String             @id @default(auto()) @map("_id") @db.ObjectId
+  country     EastAfricanCountry @unique
+  rateToUsd   Float
+  updatedAt   DateTime           @updatedAt
+  updatedById String             @db.ObjectId
+
+  updatedBy   User               @relation("ExchangeRateUpdatedBy", fields: [updatedById], references: [id])
+}

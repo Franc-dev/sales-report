@@ -1,0 +1,33 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        # ── Confirm env keys are present (values never printed) ──────────────
+        - |
+          echo "=== Environment variable check ==="
+          for var in DATABASE_URL SESSION_PASSWORD APP_URL RESEND_API_KEY RESEND_FROM ADMIN_EMAIL CRON_SECRET; do
+            val=$(eval echo "\$$var")
+            if [ -n "$val" ]; then
+              echo "  $var → SET"
+            else
+              echo "  $var → *** MISSING ***"
+            fi
+          done
+          echo "=================================="
+          if [ -z "$DATABASE_URL" ] || [ -z "$SESSION_PASSWORD" ]; then
+            echo "FATAL: Required env vars missing — set them in Amplify Console > Environment variables"
+            exit 1
+          fi
+        # ── Package manager ──────────────────────────────────────────────────
+        - npm install -g pnpm@9
+        - pnpm install --no-frozen-lockfile
+        # ── Prisma: generate client (no DB connection needed at build time) ──
+        - pnpm prisma generate
+    build:
+      commands:
+        - pnpm build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'

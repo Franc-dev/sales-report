@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-background: #F0EBE0;
+  --color-foreground: #1c1917;
+  --color-card: #fafaf9;
+  --color-card-foreground: #1c1917;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1c1917;
+  --color-primary: #064e3b;
+  --color-primary-foreground: #ecfdf5;
+  --color-secondary: #059669;
+  --color-secondary-foreground: #ffffff;
+  --color-muted: #e7e5e4;
+  --color-muted-foreground: #57534e;
+  --color-accent: #d6d3d1;
+  --color-accent-foreground: #1c1917;
+  --color-destructive: #be123c;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #d6d3d1;
+  --color-input: #e7e5e4;
+  --color-ring: #059669;
+  --color-chart-1: #059669;
+  --color-chart-2: #047857;
+  --color-chart-3: #10b981;
+  --color-chart-4: #34d399;
+  --color-chart-5: #6ee7b7;
+  --color-sidebar: #fafaf9;
+  --color-sidebar-foreground: #1c1917;
+  --color-sidebar-primary: #064e3b;
+  --color-sidebar-primary-foreground: #ffffff;
+  --color-sidebar-accent: #e7e5e4;
+  --color-sidebar-accent-foreground: #1c1917;
+  --color-sidebar-border: #d6d3d1;
+  --color-sidebar-ring: #059669;
+  --font-sans: var(--font-sans), sans-serif;
+  --font-mono: Space Mono, monospace;
+  --radius: 0.375rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "sales-report-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6",
+    "@react-email/components": "^0.0.36",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "bcryptjs": "^2.4.3",
+    "clsx": "^2",
+    "exceljs": "^4.4.0",
+    "iron-session": "^8",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.16.0",
+    "next": "^15.3.2",
+    "prisma": "^6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.8.1",
+    "resend": "^4",
+    "tailwind-merge": "^2",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "zod": "^3"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/leaflet": "^1.9.21",
+    "tsx": "^4"
+  }
+}
